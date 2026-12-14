@@ -1,0 +1,288 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10131d">
+<title>TrendPilot AI</title>
+<style>
+:root{--bg:#10131d;--panel:#191e2c;--panel2:#22293a;--text:#f4f6fc;--muted:#9ba6bc;--accent:#8b7cff;--green:#54d6a0;--line:#30384b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+header{padding:20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);position:sticky;top:0;background:#10131df2;z-index:5}
+.logo{font-size:21px;font-weight:800}.logo span{color:var(--accent)}
+.status{font-size:11px;color:var(--green)}
+.layout{display:flex;min-height:calc(100vh - 65px)}
+nav{width:215px;padding:18px 12px;border-right:1px solid var(--line);flex-shrink:0}
+nav button{display:block;width:100%;text-align:left;padding:12px;margin:3px 0;background:none;color:var(--muted);border:0;border-radius:9px}
+nav button.active,nav button:hover{background:var(--panel2);color:white}
+main{padding:25px;width:100%;max-width:1250px;margin:auto}
+h1{font-size:28px;margin:0 0 8px}h2{font-size:19px}
+p{color:var(--muted);line-height:1.5}
+.page{display:none}.page.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px;margin:20px 0}
+.card{background:var(--panel);padding:18px;border:1px solid var(--line);border-radius:14px;min-width:0}
+.metric{font-size:29px;font-weight:800;margin:10px 0}
+.small{font-size:12px;color:var(--muted)}
+.btn{background:var(--accent);color:white;border:0;border-radius:8px;padding:11px 15px;font-weight:700}
+.btn.secondary{background:var(--panel2);border:1px solid var(--line)}
+input,textarea,select{width:100%;background:var(--bg);border:1px solid var(--line);padding:12px;color:white;border-radius:8px;margin:7px 0 13px}
+textarea{min-height:105px;resize:vertical}
+label{font-size:13px;color:var(--muted)}
+.result{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);padding:15px;border-radius:10px;margin-top:15px;line-height:1.6}
+.tag{display:inline-block;background:#302b52;color:#c8bfff;padding:6px 9px;border-radius:20px;font-size:12px;margin:3px}
+.item{padding:13px 0;border-bottom:1px solid var(--line)}
+#thumbCanvas{width:100%;max-width:600px;border-radius:10px;background:#20263a}
+video{width:100%;max-height:350px;background:#000;border-radius:10px}
+footer{color:var(--muted);font-size:12px;padding:25px;text-align:center}
+@media(max-width:700px){
+.layout{display:block}
+nav{width:100%;display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px}
+nav button{white-space:nowrap;width:auto;padding:10px}
+main{padding:17px}
+header{padding:15px}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">TrendPilot <span>AI</span></div>
+ <div class="status">● WORKSPACE ACTIVE</div>
+</header>
+<div class="layout">
+<nav id="nav">
+ <button class="active" data-page="dashboard">Dashboard</button>
+ <button data-page="trends">Trend Radar</button>
+ <button data-page="studio">Content Studio</button>
+ <button data-page="thumbnails">Thumbnail Lab</button>
+ <button data-page="calendar">Calendar</button>
+ <button data-page="analytics">Analytics</button>
+ <button data-page="clients">Clients</button>
+</nav>
+<main>
+<section class="page active" id="dashboard">
+<h1>Marketing Command Center</h1>
+<p>Your content creation and social media marketing workspace.</p>
+<div class="grid">
+<div class="card"><div class="small">Content drafts</div><div class="metric" id="draftCount">0</div><div class="small">Saved in this browser</div></div>
+<div class="card"><div class="small">Campaigns / clients</div><div class="metric" id="clientCount">0</div><div class="small">Your workspace</div></div>
+<div class="card"><div class="small">Tracked posts</div><div class="metric" id="postCount">0</div><div class="small">Manual analytics</div></div>
+<div class="card"><div class="small">Upcoming content</div><div class="metric" id="upcomingCount">0</div><div class="small">Scheduled drafts</div></div>
+</div>
+<div class="card">
+<h2>Quick Start</h2>
+<p>1. Research a content topic in Trend Radar.</p>
+<p>2. Generate ideas and captions in Content Studio.</p>
+<p>3. Design a thumbnail in Thumbnail Lab.</p>
+<p>4. Save your content in Calendar.</p>
+</div>
+<div class="card">
+<h2>Workspace status</h2>
+<p>Local workspace is ready. Your drafts are saved in this browser. Live social platform connections are not configured yet.</p>
+</div>
+</section>
+
+<section class="page" id="trends">
+<h1>Trend Radar</h1>
+<p>Research topics, hashtags, sounds, and formats. These are brainstorming prompts, not live trend measurements.</p>
+<div class="card">
+<label>Enter your niche or industry</label>
+<input id="niche" placeholder="Example: fitness, food, real estate">
+<button class="btn" onclick="findTrends()">Generate research prompts</button>
+<div id="trendOutput" class="result">Your research prompts will appear here.</div>
+</div>
+<div class="grid">
+<div class="card"><h2>TikTok</h2><p>Research trending sounds, hooks, and short video formats.</p></div>
+<div class="card"><h2>Instagram</h2><p>Research Reels, carousel posts, and visual storytelling.</p></div>
+<div class="card"><h2>YouTube</h2><p>Research Shorts, titles, thumbnails, and searchable topics.</p></div>
+<div class="card"><h2>Facebook / X</h2><p>Research discussions, community posts, and shareable topics.</p></div>
+</div>
+</section>
+
+<section class="page" id="studio">
+<h1>Content Studio</h1>
+<p>Build content ideas, hooks, captions, and calls to action.</p>
+<div class="card">
+<label>Platform</label>
+<select id="platform"><option>TikTok</option><option>Instagram</option><option>YouTube</option><option>Facebook</option><option>X</option></select>
+<label>Content niche</label>
+<input id="topic" placeholder="Example: beginner fitness">
+<label>Target audience</label>
+<input id="audience" placeholder="Example: adults starting over">
+<label>Content goal</label>
+<select id="goal"><option>Grow followers</option><option>Increase engagement</option><option>Generate leads</option><option>Sell a product</option><option>Build authority</option></select>
+<button class="btn" onclick="generateContent()">Generate content plan</button>
+<div id="contentOutput" class="result">Your content plan will appear here.</div>
+<button class="btn secondary" onclick="saveContent()">Save draft</button>
+</div>
+<div class="card">
+<h2>Video Preview</h2>
+<input type="file" id="videoFile" accept="video/*">
+<video id="videoPreview" controls></video>
+<p class="small">This preview loads a video locally. It does not upload or edit the video on a social platform.</p>
+</div>
+</section>
+
+<section class="page" id="thumbnails">
+<h1>Thumbnail Lab</h1>
+<p>Create a simple thumbnail and download it as a PNG.</p>
+<div class="card">
+<label>Thumbnail headline</label>
+<input id="thumbTitle" value="YOUR NEXT BIG IDEA">
+<label>Supporting text</label>
+<input id="thumbSub" value="Create. Publish. Grow.">
+<label>Background color</label>
+<input id="thumbColor" type="color" value="#5141a5">
+<button class="btn" onclick="makeThumbnail()">Create thumbnail</button>
+<div style="margin-top:15px"><canvas id="thumbCanvas" width="1280" height="720"></canvas></div>
+<br><button class="btn secondary" onclick="downloadThumbnail()">Download PNG</button>
+</div>
+</section>
+
+<section class="page" id="calendar">
+<h1>Content Calendar</h1>
+<p>Organize your ideas and publishing schedule.</p>
+<div class="card">
+<label>Post title</label>
+<input id="postTitle" placeholder="Content title">
+<label>Platform</label>
+<select id="postPlatform"><option>TikTok</option><option>Instagram</option><option>YouTube</option><option>Facebook</option><option>X</option></select>
+<label>Publishing date</label>
+<input type="date" id="postDate">
+<label>Caption / notes</label>
+<textarea id="postNotes" placeholder="Add your caption or production notes"></textarea>
+<button class="btn" onclick="addPost()">Save calendar item</button>
+</div>
+<div class="card"><h2>Your content queue</h2><div id="calendarList"></div></div>
+</section>
+
+<section class="page" id="analytics">
+<h1>Analytics Tracker</h1>
+<p>Enter your results manually until platform analytics integrations are connected.</p>
+<div class="card">
+<label>Post name</label><input id="analyticsName" placeholder="Post title">
+<label>Views</label><input id="views" type="number" min="0" placeholder="0">
+<label>Likes</label><input id="likes" type="number" min="0" placeholder="0">
+<label>Comments</label><input id="comments" type="number" min="0" placeholder="0">
+<label>Shares</label><input id="shares" type="number" min="0" placeholder="0">
+<button class="btn" onclick="addAnalytics()">Save analytics</button>
+</div>
+<div class="card"><h2>Performance records</h2><div id="analyticsList"></div></div>
+</section>
+
+<section class="page" id="clients">
+<h1>Client Manager</h1>
+<p>Keep track of clients, businesses, and campaigns.</p>
+<div class="card">
+<label>Client / business name</label><input id="clientName" placeholder="Business name">
+<label>Industry</label><input id="clientIndustry" placeholder="Industry">
+<label>Campaign notes</label><textarea id="clientNotes" placeholder="Goals, services, and notes"></textarea>
+<button class="btn" onclick="addClient()">Add client</button>
+</div>
+<div class="card"><h2>Your clients</h2><div id="clientList"></div></div>
+</section>
+</main>
+</div>
+<footer>TrendPilot AI · Starter workspace · Data stored locally in your browser</footer>
+<script>
+const $=id=>document.getElementById(id);
+const get=(key)=>JSON.parse(localStorage.getItem("tp_"+key)||"[]");
+const put=(key,value)=>localStorage.setItem("tp_"+key,JSON.stringify(value));
+let currentDraft="";
+
+document.querySelectorAll("nav button").forEach(button=>{
+ button.addEventListener("click",()=>{
+  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  button.classList.add("active");
+  $(button.dataset.page).classList.add("active");
+  refresh();
+ });
+});
+
+function findTrends(){
+ const n=$("niche").value.trim()||"your industry";
+ $("trendOutput").textContent=
+ `RESEARCH PLAN FOR: ${n}\n\n`+
+ `1. Search TikTok for the most viewed recent videos about ${n}.\n`+
+ `2. Identify 5 recurring hooks and opening lines.\n`+
+ `3. Review current sounds used by successful creators.\n`+
+ `4. Search Instagram Reels for formats with strong engagement.\n`+
+ `5. Search YouTube for popular questions about ${n}.\n`+
+ `6. Identify 10 hashtags and check their current activity.\n`+
+ `7. Study 5 competitors and identify content gaps.\n\n`+
+ `VIDEO FORMATS TO TEST:\n- Educational tutorial\n- Personal story\n- Before and after\n- Myth versus fact\n- Reaction or commentary\n- Three mistakes to avoid\n\nThese are research prompts, not verified live trends.`;
+}
+
+function generateContent(){
+ const platform=$("platform").value;
+ const topic=$("topic").value.trim()||"your topic";
+ const audience=$("audience").value.trim()||"your target audience";
+ const goal=$("goal").value;
+ currentDraft=
+ `PLATFORM: ${platform}\nTOPIC: ${topic}\nAUDIENCE: ${audience}\nGOAL: ${goal}\n\n`+
+ `VIDEO IDEA:\nTeach ${audience} one useful lesson about ${topic}.\n\n`+
+ `HOOK:\n"Most people get this wrong about ${topic}."\n\n`+
+ `VIDEO STRUCTURE:\n1. Start with the hook.\n2. Explain the problem.\n3. Give three practical steps.\n4. Show an example.\n5. End with a clear call to action.\n\n`+
+ `CAPTION:\nWant to improve your understanding of ${topic}? Start with one small step today. Save this post and share it with someone who needs it.\n\n`+
+ `HASHTAGS:\n#${topic.replace(/[^a-z0-9]/gi,"")} #LearnSomething #ContentCreator #Tips #Growth\n\n`+
+ `CALL TO ACTION:\nFollow for more practical content.`;
+ $("contentOutput").textContent=currentDraft;
+}
+function saveContent(){
+ if(!currentDraft){alert("Generate a content plan first.");return}
+ const a=get("drafts");a.unshift({text:currentDraft,date:new Date().toLocaleString()});put("drafts",a);refresh();alert("Draft saved.");
+}
+function makeThumbnail(){
+ const c=$("thumbCanvas"),ctx=c.getContext("2d");
+ ctx.fillStyle=$("thumbColor").value;ctx.fillRect(0,0,c.width,c.height);
+ ctx.fillStyle="rgba(0,0,0,.22)";ctx.fillRect(0,0,c.width,c.height);
+ ctx.fillStyle="#ffffff";ctx.textAlign="center";
+ ctx.font="bold 90px Arial";
+ const words=$("thumbTitle").value.toUpperCase().split(" ");
+ let lines=[],line="";
+ words.forEach(w=>{let test=line?line+" "+w:w;if(ctx.measureText(test).width>1050){lines.push(line);line=w}else line=test});
+ if(line)lines.push(line);
+ let y=300-(lines.length-1)*55;
+ lines.forEach(t=>{ctx.fillText(t,640,y);y+=115});
+ ctx.font="42px Arial";ctx.fillText($("thumbSub").value,640,610);
+}
+function downloadThumbnail(){
+ const a=document.createElement("a");a.download="trendpilot-thumbnail.png";a.href=$("thumbCanvas").toDataURL("image/png");a.click();
+}
+$("videoFile").addEventListener("change",e=>{
+ const f=e.target.files[0];if(f)$("videoPreview").src=URL.createObjectURL(f);
+});
+function addPost(){
+ const title=$("postTitle").value.trim();if(!title){alert("Enter a post title.");return}
+ const a=get("posts");a.push({title,platform:$("postPlatform").value,date:$("postDate").value,notes:$("postNotes").value});put("posts",a);
+ $("postTitle").value="";$("postNotes").value="";refresh();
+}
+function addAnalytics(){
+ const name=$("analyticsName").value.trim();if(!name){alert("Enter a post name.");return}
+ const a=get("analytics");a.push({name,views:+$("views").value||0,likes:+$("likes").value||0,comments:+$("comments").value||0,shares:+$("shares").value||0});put("analytics",a);refresh();
+}
+function addClient(){
+ const name=$("clientName").value.trim();if(!name){alert("Enter a client name.");return}
+ const a=get("clients");a.push({name,industry:$("clientIndustry").value,notes:$("clientNotes").value});put("clients",a);
+ $("clientName").value="";$("clientIndustry").value="";$("clientNotes").value="";refresh();
+}
+function removeItem(key,index){const a=get(key);a.splice(index,1);put(key,a);refresh()}
+function refresh(){
+ const drafts=get("drafts"),posts=get("posts"),clients=get("clients"),analytics=get("analytics");
+ $("draftCount").textContent=drafts.length;
+ $("clientCount").textContent=clients.length;
+ $("postCount").textContent=analytics.length;
+ $("upcomingCount").textContent=posts.length;
+ $("calendarList").innerHTML=posts.map((p,i)=>`<div class="item"><b>${escapeHTML(p.title)}</b><p>${escapeHTML(p.platform)} · ${escapeHTML(p.date||"Date not set")}</p><div class="small">${escapeHTML(p.notes)}</div><button class="btn secondary" onclick="removeItem('posts',${i})">Delete</button></div>`).join("")||"No calendar items yet.";
+ $("analyticsList").innerHTML=analytics.map((p,i)=>`<div class="item"><b>${escapeHTML(p.name)}</b><p>Views: ${p.views} · Likes: ${p.likes} · Comments: ${p.comments} · Shares: ${p.shares}</p><button class="btn secondary" onclick="removeItem('analytics',${i})">Delete</button></div>`).join("")||"No analytics records yet.";
+ $("clientList").innerHTML=clients.map((p,i)=>`<div class="item"><b>${escapeHTML(p.name)}</b><p>${escapeHTML(p.industry)}</p><div class="small">${escapeHTML(p.notes)}</div><button class="btn secondary" onclick="removeItem('clients',${i})">Delete</button></div>`).join("")||"No clients yet.";
+}
+function escapeHTML(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+makeThumbnail();refresh();
+</script>
+</body>
+</html>
